@@ -5,7 +5,7 @@ from . import op
 bl_info = {
     "name": "UE Format (.uemodel / .ueanim / .uepose)",
     "author": "Half",
-    "version": (1, 0, 0),
+    "version": (1, 0, 1),
     "blender": (4, 0, 0),
     "location": "View3D > Sidebar > UE Format",
     "category": "Import",

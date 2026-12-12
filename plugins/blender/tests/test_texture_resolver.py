@@ -184,5 +184,21 @@ class TestTextureResolver(unittest.TestCase):
             self.assertEqual(tex_set.normal, manual_n.resolve())
 
 
+    def test_packed_p_suffix_mapped_to_orm(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            model_dir = root / "Character"
+            bc = _touch(model_dir / "T_Suit_D.png")
+            nm = _touch(model_dir / "T_Suit_N.png")
+            packed_p = _touch(model_dir / "T_Suit_P.png")
+
+            index = TextureSearchIndex.build(model_dir=model_dir, auto_search=True)
+            tex_set = index.resolve_material("MI_Suit")
+
+            self.assertEqual(tex_set.base_color, bc.resolve())
+            self.assertEqual(tex_set.normal, nm.resolve())
+            self.assertEqual(tex_set.packed, (packed_p.resolve(), "orm"))
+
+
 if __name__ == "__main__":
     unittest.main()

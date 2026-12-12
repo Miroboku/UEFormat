@@ -64,6 +64,9 @@ SUFFIX_TO_SLOT: tuple[tuple[str, str], ...] = (
     ("_aorm", "orm"),
     ("_orm", "orm"),
     ("_arm", "orm"),
+    ("_packed", "orm"),
+    ("_pack", "orm"),
+    ("_p", "orm"),
     ("_mro", "mro"),
     ("_rma", "rma"),
     ("_srm", "srm"),
@@ -132,6 +135,10 @@ PARAM_TOKEN_MAP: dict[str, str] = {
     "aorm": "orm",
     "orm": "orm",
     "arm": "orm",
+    "packed": "orm",
+    "pack": "orm",
+    "packedmap": "orm",
+    "p": "orm",
     "mro": "mro",
     "rma": "rma",
     "srm": "srm",
@@ -169,7 +176,7 @@ PARAM_TOKEN_MAP: dict[str, str] = {
 
 # Longer unambiguous material parameter keywords (substring matched)
 PARAM_KEYWORDS: tuple[tuple[tuple[str, ...], str], ...] = (
-    (("occlusionroughnessmetallic", "ao_rough_metal"), "orm"),
+    (("occlusionroughnessmetallic", "ao_rough_metal", "packedmap", "packed_map", "packed"), "orm"),
     (("metallicroughnessocclusion",), "mro"),
     (("roughnessmetallicocclusion",), "rma"),
     (("specularroughnessmetallic",), "srm"),

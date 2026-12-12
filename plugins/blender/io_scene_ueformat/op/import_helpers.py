@@ -6,6 +6,7 @@ from bpy.types import Operator, OperatorFileListElement, FileHandler
 from bpy_extras.io_utils import ImportHelper, poll_file_object_drop
 
 from .panels import UEFORMAT_PT_Panel
+from ..importer.create.materials import assign_textures_to_objects, resolve_blender_dir
 from ..importer.import_context import UEFormatImport
 from ..options import UEAnimOptions, UEFormatOptions, UEModelOptions, UEPoseOptions
 from ..typing import UFormatContext
@@ -89,6 +90,48 @@ class UFImportUEPose(UFImportBase):
             context.scene.uf_settings,
             import_menu=True,
         )
+
+
+class UFAssignTextures(Operator):
+    bl_idname = "uf.assign_textures"
+    bl_label = "Assign Textures to Selected"
+    bl_description = "Search for and assign textures to materials on selected mesh or armature objects"
+    bl_options = {"REGISTER", "UNDO"}
+
+    def execute(self, context: UFormatContext) -> set[str]:
+        selected = list(context.selected_objects)
+        if not selected and context.active_object is not None:
+            selected = [context.active_object]
+
+        if not selected:
+            self.report({"WARNING"}, "Select at least one mesh or armature object")
+            return {"CANCELLED"}
+
+        settings = context.scene.uf_settings
+        manual_dir = resolve_blender_dir(settings.texture_directory)
+        if manual_dir is None and not settings.auto_search_textures:
+            self.report({"WARNING"}, "Select a Textures Folder or enable Auto Search Folders")
+            return {"CANCELLED"}
+
+        updated, total = assign_textures_to_objects(
+            selected,
+            texture_dir=manual_dir,
+            auto_search=settings.auto_search_textures,
+            flip_normal_green=settings.flip_normal_green,
+            overwrite_existing=settings.overwrite_material_nodes,
+        )
+        if total == 0:
+            self.report({"WARNING"}, "No materials found on selected objects")
+            return {"CANCELLED"}
+
+        if updated == 0 and not settings.overwrite_material_nodes:
+            self.report(
+                {"INFO"},
+                f"Updated 0/{total} materials (enable 'Overwrite Existing Materials' to replace existing nodes)",
+            )
+        else:
+            self.report({"INFO"}, f"Assigned textures to {updated}/{total} materials")
+        return {"FINISHED"}
 
 
 # drag and drop handler

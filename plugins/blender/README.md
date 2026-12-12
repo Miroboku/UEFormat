@@ -14,7 +14,7 @@
 - Normals
 - Texture Coordinates
 - Vertex Colors
-- Materials
+- Materials (with automatic & manual texture assignment from `.mat`, `.json`, `.props.txt`, and filename matching)
 - Weights
 - Bones
 - Sockets

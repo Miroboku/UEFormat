@@ -103,26 +103,26 @@ class UEFormatImport:
         path = path if isinstance(path, Path) else Path(path)
         Log.time_start(f"Import {path}")
         with path.open("rb") as file:
-            result = self.import_data_with_dto(file.read())
+            result = self.import_data_with_dto(file.read(), source_dir=path.parent)
         Log.time_end(f"Import {path}")
         return result
 
-    def import_data(self, data: bytes) -> Object | Action | None:
-        created, _ = self.import_data_with_dto(data)
+    def import_data(self, data: bytes, *, source_dir: Path | None = None) -> Object | Action | None:
+        created, _ = self.import_data_with_dto(data, source_dir=source_dir)
         return created
 
     def import_data_with_dto(
-        self, data: bytes,
+        self, data: bytes, *, source_dir: Path | None = None,
     ) -> tuple[Object | Action | None, ModelDto | AnimDto | PoseDto]:
         with FArchiveReader(data) as ar:
-            return self.import_data_by_reader_with_dto(ar)
+            return self.import_data_by_reader_with_dto(ar, source_dir=source_dir)
 
-    def import_data_by_reader(self, ar: FArchiveReader) -> Object | Action | None:
-        created, _ = self.import_data_by_reader_with_dto(ar)
+    def import_data_by_reader(self, ar: FArchiveReader, *, source_dir: Path | None = None) -> Object | Action | None:
+        created, _ = self.import_data_by_reader_with_dto(ar, source_dir=source_dir)
         return created
 
     def import_data_by_reader_with_dto(
-        self, ar: FArchiveReader,
+        self, ar: FArchiveReader, *, source_dir: Path | None = None,
     ) -> tuple[Object | Action | None, ModelDto | AnimDto | PoseDto]:
         header, body = parse_header(ar)
         dto = parse_body(header, body)
@@ -130,7 +130,7 @@ class UEFormatImport:
 
         if isinstance(dto, ModelDto):
             assert isinstance(self.options, UEModelOptions)
-            return create_model(dto, self.options, header.object_name), dto
+            return create_model(dto, self.options, header.object_name, source_dir=source_dir), dto
         if isinstance(dto, AnimDto):
             assert isinstance(self.options, UEAnimOptions)
             return create_anim(dto, self.options, header.object_name), dto

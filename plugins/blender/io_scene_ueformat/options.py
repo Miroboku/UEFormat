@@ -33,6 +33,11 @@ class UEModelOptions(UEFormatOptions):
     import_virtual_bones: bool = False
     target_lod: int = 0
     allowed_reorient_children: dict = None
+    import_textures: bool = True
+    auto_search_textures: bool = True
+    texture_directory: str = ""
+    flip_normal_green: bool = True
+    overwrite_material_nodes: bool = False
 
 
 @dataclass(slots=True)

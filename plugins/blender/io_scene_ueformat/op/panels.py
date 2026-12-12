@@ -45,8 +45,18 @@ class UEFORMAT_PT_Panel(Panel):  # noqa: N801
         box.row().prop(settings, "reorient_bones")
         box.row().prop(settings, "bone_length")
 
+        tex_box = box.box()
+        tex_box.label(text="Materials & Textures", icon="MATERIAL")
+        tex_box.row().prop(settings, "import_textures")
+        if settings.import_textures or not import_menu:
+            tex_box.row().prop(settings, "auto_search_textures")
+            tex_box.row().prop(settings, "texture_directory")
+            tex_box.row().prop(settings, "flip_normal_green")
+            tex_box.row().prop(settings, "overwrite_material_nodes")
+
         if not import_menu:
             box.row().operator("uf.import_uemodel", icon="MESH_DATA")
+            box.row().operator("uf.assign_textures", icon="TEXTURE")
 
     @staticmethod
     def draw_anim_options(

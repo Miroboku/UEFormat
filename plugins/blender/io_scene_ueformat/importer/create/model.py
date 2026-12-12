@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from pathlib import Path
 from typing import cast
 
 import bpy
@@ -8,13 +9,31 @@ from mathutils import Vector
 
 from ...options import UEModelOptions
 from ..dto.model import ModelDto
+from .materials import apply_textures_to_material, resolve_blender_dir
 from .skeleton import create_skeleton
+from .texture_resolver import TextureSearchIndex
 
 
-def create_model(dto: ModelDto, options: UEModelOptions, name: str) -> Object | None:
+def create_model(
+    dto: ModelDto,
+    options: UEModelOptions,
+    name: str,
+    *,
+    source_dir: Path | None = None,
+) -> Object | None:
     return_object = None
     target_lod = min(options.target_lod, len(dto.lods) - 1) if dto.lods else 0
     created_lods: list[Object] = []
+
+    texture_index: TextureSearchIndex | None = None
+    if options.import_textures:
+        manual_tex_dir = resolve_blender_dir(options.texture_directory)
+        if manual_tex_dir is not None or (options.auto_search_textures and source_dir is not None):
+            texture_index = TextureSearchIndex.build(
+                model_dir=source_dir,
+                texture_dir=manual_tex_dir,
+                auto_search=options.auto_search_textures,
+            )
 
     for index, lod in enumerate(dto.lods):
         if index != target_lod:
@@ -25,6 +44,8 @@ def create_model(dto: ModelDto, options: UEModelOptions, name: str) -> Object | 
         mesh_data.from_pydata(lod.vertices, [], lod.indices)
 
         mesh_object = bpy.data.objects.new(lod_name, mesh_data)
+        if source_dir is not None:
+            mesh_object["ue_model_dir"] = str(source_dir)
         return_object = mesh_object
         if options.link:
             bpy.context.collection.objects.link(mesh_object)
@@ -76,6 +97,19 @@ def create_model(dto: ModelDto, options: UEModelOptions, name: str) -> Object | 
                 mat = bpy.data.materials.get(material.material_name)
                 if mat is None:
                     mat = bpy.data.materials.new(name=material.material_name)
+                if material.material_path:
+                    mat["ue_material_path"] = material.material_path
+                if texture_index is not None:
+                    tex_set = texture_index.resolve_material(
+                        material.material_name,
+                        material.material_path,
+                    )
+                    apply_textures_to_material(
+                        mat,
+                        tex_set,
+                        flip_normal_green=options.flip_normal_green,
+                        overwrite_existing=options.overwrite_material_nodes,
+                    )
                 mesh_data.materials.append(mat)
                 start_face_index = material.first_index // 3
                 end_face_index = start_face_index + material.num_faces
